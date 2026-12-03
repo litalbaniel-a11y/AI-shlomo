@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מאגר ידע ארגוני</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- מסך התחברות -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <h1>מאגר ידע ארגוני</h1>
+      <p class="subtitle">התחבר כדי לצפות ולערוך מאמרים</p>
+      <form id="login-form">
+        <label for="login-username">שם משתמש</label>
+        <input id="login-username" type="text" required autocomplete="username" placeholder="לדוגמה: admin" />
+        <label for="login-password">סיסמה</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••" />
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary full-width">התחברות</button>
+      </form>
+      <p class="hint">משתמש ברירת מחדל: <code>admin</code> / <code>admin123</code></p>
+    </div>
+  </div>
+
+  <!-- מסך ראשי -->
+  <div id="app-screen" class="app-layout hidden">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button id="home-btn" class="brand-btn">📚 מאגר הידע</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="חיפוש מאמרים, תוכן או תגיות..." />
+        </div>
+      </div>
+      <div class="topbar-left">
+        <button id="new-article-btn" class="btn btn-primary">+ מאמר חדש</button>
+        <span id="user-display" class="user-badge"></span>
+        <button id="logout-btn" class="btn btn-ghost">התנתקות</button>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="section-header">
+            <h3>קטגוריות</h3>
+            <button id="add-category-btn" class="icon-btn" title="הוסף קטגוריה">+</button>
+          </div>
+          <ul id="categories-tree" class="tree-list"></ul>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>תגיות</h3>
+          <div id="tags-list" class="tags-cloud"></div>
+        </div>
+      </aside>
+
+      <main class="content-area">
+        <!-- רשימת מאמרים -->
+        <section id="articles-list-view">
+          <div class="view-header">
+            <h2 id="list-title">כל המאמרים</h2>
+            <button id="clear-filters-btn" class="btn btn-ghost hidden">נקה סינון</button>
+          </div>
+          <div id="articles-grid" class="articles-grid"></div>
+        </section>
+
+        <!-- צפייה במאמר -->
+        <section id="article-detail-view" class="hidden">
+          <div class="article-toolbar">
+            <button id="back-to-list-btn" class="btn btn-ghost">→ חזרה לרשימה</button>
+            <div class="toolbar-actions">
+              <button id="edit-article-btn" class="btn btn-secondary">עריכה</button>
+              <button id="delete-article-btn" class="btn btn-danger">מחיקה</button>
+            </div>
+          </div>
+          <article class="article-card">
+            <h1 id="detail-title"></h1>
+            <div id="detail-meta" class="article-meta"></div>
+            <div id="detail-tags" class="tags-row"></div>
+            <hr />
+            <div id="detail-content" class="markdown-body"></div>
+            <div id="detail-attachments" class="attachments-box hidden">
+              <h3>קבצים מצורפים</h3>
+              <ul id="detail-attachments-list"></ul>
+            </div>
+          </article>
+        </section>
+
+        <!-- יצירה / עריכת מאמר -->
+        <section id="article-editor-view" class="hidden">
+          <div class="article-toolbar">
+            <button id="cancel-edit-btn" class="btn btn-ghost">ביטול</button>
+            <h2 id="editor-heading">מאמר חדש</h2>
+          </div>
+          <form id="article-form" class="editor-form">
+            <label for="edit-title">כותרת המאמר</label>
+            <input id="edit-title" type="text" required placeholder="הזן כותרת..." />
+
+            <div class="form-row">
+              <div class="form-col">
+                <label for="edit-category">קטגוריה</label>
+                <select id="edit-category">
+                  <option value="">ללא קטגוריה</option>
+                </select>
+              </div>
+              <div class="form-col">
+                <label for="edit-tags">תגיות (מופרדות בפסיק)</label>
+                <input id="edit-tags" type="text" placeholder="לדוגמה: נהלים, הדרכה" />
+              </div>
+            </div>
+
+            <label for="edit-content">תוכן המאמר (תומך ב-Markdown)</label>
+            <textarea id="edit-content" rows="14" required placeholder="כתוב כאן את תוכן המאמר..."></textarea>
+
+            <div id="editor-attachments-section" class="attachments-box hidden">
+              <h3>קבצים מצורפים</h3>
+              <ul id="editor-attachments-list"></ul>
+              <div class="upload-row">
+                <input id="attachment-file-input" type="file" />
+                <button type="button" id="upload-attachment-btn" class="btn btn-secondary">העלה קובץ</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">שמור מאמר</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
